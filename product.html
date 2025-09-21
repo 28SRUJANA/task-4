@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon-Like Product Listing</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    background: #f4f5f7;
+    color: #333;
+}
+.container {
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+/* Filters */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.filter-group label {
+    font-weight: bold;
+}
+.filter-group input, .filter-group select {
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+/* Product Grid */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+/* Standardized Product Card */
+.product-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 380px;
+}
+.product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+.product-card h3 {
+    font-size: 16px;
+    text-align: center;
+    margin: 5px 0;
+}
+.product-card p {
+    font-size: 14px;
+    margin: 3px 0;
+    text-align: center;
+}
+.overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.65);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    padding: 10px;
+    border-radius: 12px;
+}
+.product-card:hover .overlay {
+    opacity: 1;
+    transform: translateY(0);
+}
+.add-cart {
+    background: #28a745;
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.add-cart:hover { background: #218838; }
+.badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #ff4b2b;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+.cart-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #28a745;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.3s;
+}
+.cart-notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Amazon-Like Product Listing</h1>
+    <!-- Filters -->
+    <div class="filters">
+        <div class="filter-group">
+            <label for="searchInput">Search:</label>
+            <input type="text" id="searchInput" placeholder="Search products...">
+        </div>
+        <div class="filter-group">
+            <label for="categorySelect">Category:</label>
+            <select id="categorySelect">
+                <option value="all">All Categories</option>
+                <option value="electronics">Electronics</option>
+                <option value="clothing">Clothing</option>
+                <option value="books">Books</option>
+                <option value="home">Home Appliances</option>
+                <option value="beauty">Beauty</option>
+                <option value="sports">Sports</option>
+                <option value="toys">Toys</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="priceRange">Max Price: $<span id="priceValue">1500</span></label>
+            <input type="range" id="priceRange" min="0" max="2000" value="1500">
+        </div>
+        <div class="filter-group">
+            <label for="sortSelect">Sort by:</label>
+            <select id="sortSelect">
+                <option value="default">Default</option>
+                <option value="priceAsc">Price: Low → High</option>
+                <option value="priceDesc">Price: High → Low</option>
+                <option value="ratingDesc">Rating: High → Low</option>
+            </select>
+        </div>
+    </div>
+    <!-- Products -->
+    <div class="product-grid" id="productGrid"></div>
+</div>
+<div id="cartNotification" class="cart-notification"></div>
+
+<script>
+const products = [
+    // Electronics
+    {id:1,name:"Smartphone",category:"electronics",price:500,rating:4.5,image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9",badge:"Best Seller"},
+    {id:2,name:"Laptop",category:"electronics",price:1200,rating:4.7,image:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8"},
+    {id:3,name:"Headphones",category:"electronics",price:80,rating:4.3,image:"https://m.media-amazon.com/images/I/610ub5kytVL.jpg"},
+    {id:4,name:"Smartwatch",category:"electronics",price:250,rating:4.4,image:"https://m.media-amazon.com/images/I/61pIzNaNRWL._UF1000,1000_QL80_.jpg"},
+    {id:5,name:"Camera",category:"electronics",price:800,rating:4.6,image:"https://m.media-amazon.com/images/I/71UD0DCIVSL._UF1000,1000_QL80_.jpg"},
+    // Clothing
+    {id:6,name:"T-Shirt",category:"clothing",price:20,rating:4.0,image:"https://images.unsplash.com/photo-1512436991641-6745cdb1723f"},
+    {id:7,name:"Jeans",category:"clothing",price:50,rating:4.2,image:"https://freakins.com/cdn/shop/files/A_2_86804a80-7faa-44e5-bdd2-ec0b650f932c.jpg?v=1749907139"},
+    {id:8,name:"Jacket",category:"clothing",price:100,rating:4.6,image:"https://www.voganow.com/cdn/shop/files/BBGJ-1108-014_2_copy.jpg?v=1752318542"},
+    {id:9,name:"Sneakers",category:"clothing",price:90,rating:4.4,image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfdQQEkBG5HnRhD7pmP0M9QeWFIGPE2BcZQA&s"},
+    {id:10,name:"Hat",category:"clothing",price:25,rating:4.0,image:"https://rukminim2.flixcart.com/image/480/480/xif0q/hat/0/8/1/fashionable-round-hat-for-men-21-inch-1-round-hat-fedora4-original-imahfckpgagvhwgs.jpeg?q=90"},
+    // Books
+    {id:11,name:"Novel Book",category:"books",price:15,rating:4.8,image:"https://images.unsplash.com/photo-1512820790803-83ca734da794"},
+    {id:12,name:"Book Set",category:"books",price:45,rating:4.7,image:"https://images.unsplash.com/photo-1516979187457-637abb4f9353"},
+    {id:13,name:"Notebook",category:"books",price:10,rating:4.1,image:"https://images.unsplash.com/photo-1519125323398-675f0ddb6308"},
+    {id:14,name:"Fiction Book",category:"books",price:20,rating:4.7,image:"https://images.unsplash.com/photo-1512820790803-83ca734da794"},
+    {id:15,name:"Dictionary",category:"books",price:35,rating:4.5,image:"https://images.unsplash.com/photo-1524995997946-a1c2e315a42f"},
+    // Home Appliances
+    {id:16,name:"Blender",category:"home",price:80,rating:4.3,image:"https://m.media-amazon.com/images/I/81C+H6RpALL._UF350,350_QL80_.jpg"},
+    {id:17,name:"Microwave",category:"home",price:150,rating:4.5,image:"https://www.lg.com/content/dam/channel/wcms/in/images/microwave-ovens/mc2886brum_dbkqiln_eail_in_c/gallery/MC2886BRUM-Microwave-ovens-Front-view-DZ-01.jpg"},
+    {id:18,name:"Vacuum Cleaner",category:"home",price:200,rating:4.4,image:"https://store.in.panasonic.com/media/catalog/product/cache/40b589206cef99ab7dca1586fe425968/m/c/mc-cg520r145_info_1.webp"},
+    {id:19,name:"Air Purifier",category:"home",price:180,rating:4.6,image:"https://o2cure.in/wp-content/uploads/2020/11/Elixir-Air-Purifier-2-1024x1024.jpg"},
+    // Beauty
+    {id:20,name:"Perfume",category:"beauty",price:50,rating:4.6,image:"https://m.media-amazon.com/images/I/61CIr0dTRzL._UF1000,1000_QL80_.jpg"},
+    {id:21,name:"Lipstick",category:"beauty",price:20,rating:4.2,image:"https://www.reneecosmetics.in/cdn/shop/files/8906121645514_1_445927e6-7cce-491d-8129-671afc243c08.jpg?v=1742483493&width=1946"},
+    {id:22,name:"Face Cream",category:"beauty",price:30,rating:4.5,image:"https://dr.rashel.in/cdn/shop/products/Vitamin_C_Face_Cream.jpg?v=1755964552"},
+    // Sports
+    {id:23,name:"Football",category:"sports",price:30,rating:4.5,image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcSJ-IbCSJAy9q-ZT3sd91dwVxtBZ7m9WAXw&s"},
+    {id:24,name:"Yoga Mat",category:"sports",price:25,rating:4.3,image:"https://sppartos.com/cdn/shop/files/31VX-aIlgWL_300x300.jpg?v=1702469142"},
+    {id:25,name:"Tennis Racket",category:"sports",price:120,rating:4.6,image:"https://m.media-amazon.com/images/I/518R5h4NkNL._UF894,1000_QL80_.jpg"},
+    // Toys
+    {id:26,name:"Toy Car",category:"toys",price:15,rating:4.6,image:"https://m.media-amazon.com/images/I/81sZxaUYSVL._UF894,1000_QL80_.jpg"},
+    {id:27,name:"Action Figure",category:"toys",price:25,rating:4.4,image:"https://shoppingnest.in/cdn/shop/files/P1867782.jpg?v=1727007561"},
+    {id:28,name:"Puzzle",category:"toys",price:20,rating:4.5,image:"https://i0.wp.com/intheplayroom.co.uk/wp-content/uploads/2024/04/printable-jigsaw-puzzle3.jpg?resize=910%2C1287&ssl=1"},
+    {id:29,name:"Board Game",category:"toys",price:35,rating:4.7,image:"https://images-cdn.ubuy.co.in/66b2343e2acf26746701d5bf-monopoly-board-game-giant-edition-game.jpg"},
+    {id:30,name:"Stuffed Animal",category:"toys",price:18,rating:4.3,image:"https://m.media-amazon.com/images/I/51+KuRA+mlL._UF1000,1000_QL80_.jpg"},
+];
+
+const productGrid = document.getElementById('productGrid');
+const searchInput = document.getElementById('searchInput');
+const categorySelect = document.getElementById('categorySelect');
+const priceRange = document.getElementById('priceRange');
+const priceValue = document.getElementById('priceValue');
+const sortSelect = document.getElementById('sortSelect');
+const cartNotification = document.getElementById('cartNotification');
+
+function displayProducts(list) {
+    productGrid.innerHTML = "";
+    list.forEach(product => {
+        const card = document.createElement('div');
+        card.className = "product-card";
+        card.innerHTML = `
+            <img src="${product.image}" alt="${product.name}">
+            ${product.badge ? `<div class="badge">${product.badge}</div>` : ''}
+            <div class="overlay">
+                <p>Quick Info: High-quality ${product.name}</p>
+                <button class="add-cart">Add to Cart</button>
+            </div>
+            <h3>${product.name}</h3>
+            <p>Category: ${product.category}</p>
+            <p>Price: $${product.price}</p>
+            <p class="rating">Rating: ${product.rating} ⭐</p>
+        `;
+        card.querySelector('.add-cart').addEventListener('click', () => addToCart(product.name));
+        productGrid.appendChild(card);
+    });
+}
+
+function filterAndSort() {
+    let filtered = [...products];
+    const searchText = searchInput.value.toLowerCase();
+    if(searchText) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchText));
+    const selectedCategory = categorySelect.value;
+    if(selectedCategory !== 'all') filtered = filtered.filter(p => p.category === selectedCategory);
+    const maxPrice = parseFloat(priceRange.value);
+    filtered = filtered.filter(p => p.price <= maxPrice);
+    const sort = sortSelect.value;
+    if(sort === 'priceAsc') filtered.sort((a,b)=>a.price-b.price);
+    else if(sort === 'priceDesc') filtered.sort((a,b)=>b.price-a.price);
+    else if(sort === 'ratingDesc') filtered.sort((a,b)=>b.rating-b.rating);
+    displayProducts(filtered);
+}
+
+function addToCart(productName) {
+    cartNotification.innerText = `${productName} added to cart!`;
+    cartNotification.classList.add('show');
+    setTimeout(() => cartNotification.classList.remove('show'), 2000);
+}
+
+searchInput.addEventListener('input', filterAndSort);
+categorySelect.addEventListener('change', filterAndSort);
+priceRange.addEventListener('input', () => {
+    priceValue.textContent = priceRange.value;
+    filterAndSort();
+});
+sortSelect.addEventListener('change', filterAndSort);
+
+displayProducts(products);
+</script>
+</body>
+</html>

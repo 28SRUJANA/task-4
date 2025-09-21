@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Srujana Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Reset & Fonts ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+    body {
+      background: #121212;
+      color: #eee;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== Navbar ===== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 50px;
+      z-index: 1000;
+      background: transparent;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(0);
+    }
+    header.scrolled {
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+    }
+    header h1 { font-size: 22px; color: #00adb5; }
+    nav ul { list-style: none; display: flex; }
+    nav ul li { margin: 0 15px; }
+    nav ul li a {
+      position: relative;
+      padding-bottom: 4px;
+      color: #eee;
+    }
+    nav ul li a.active, nav ul li a:hover { color: #00adb5; }
+    nav ul li a::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #00adb5;
+      transition: width 0.3s;
+    }
+    nav ul li a.active::after,
+    nav ul li a:hover::after { width: 100%; }
+
+    /* ===== Hero Section ===== */
+    .hero {
+      height: 100vh;
+      background: linear-gradient(135deg,#222,#393e46);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+    }
+    .hero h2 {
+      font-size: 52px;
+      background: linear-gradient(90deg, #00adb5, #ff5722);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientText 3s infinite alternate;
+    }
+    @keyframes gradientText {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    .hero p {
+      font-size: 20px;
+      margin: 20px 0;
+      height: 24px;
+    }
+    .hero a {
+      background: #00adb5;
+      color: #fff;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .hero a:hover { background: #ff5722; }
+
+    /* ===== About Section ===== */
+    #about {
+      padding: 120px 50px;
+    }
+    #about h2 { text-align: center; margin-bottom: 50px; color: #00adb5; font-size: 36px; }
+    .profile-section {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      max-width: 900px;
+      margin: auto;
+      padding: 40px;
+      border-radius: 15px;
+      background: #1e1e1e;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      transition: transform 0.3s;
+    }
+    .profile-section:hover { transform: translateY(-5px); }
+    .profile-pic img {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #00adb5;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .profile-pic img:hover {
+      transform: scale(1.1);
+      box-shadow: 0 10px 25px rgba(0,173,181,0.7);
+    }
+    .about-me h3 { font-size: 28px; margin-bottom: 15px; color: #00adb5; }
+    .about-me p { font-size: 16px; color: #ccc; line-height: 1.7; }
+
+    /* ===== Projects Section ===== */
+    #projects { padding: 100px 50px; }
+    #projects h2 { text-align: center; margin-bottom: 50px; color: #00adb5; font-size: 36px; }
+    .projects { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 25px; }
+    .project-card {
+      background: #222;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .project-card:hover {
+      transform: translateY(-8px) rotate(-1deg);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.7);
+    }
+    .project-card h3 { margin-bottom: 10px; color: #00adb5; }
+    .project-card p { color: #ccc; font-size: 15px; }
+    .project-btn {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 8px 20px;
+      background: #00adb5;
+      border-radius: 20px;
+      color: #fff;
+      transition: 0.3s;
+    }
+    .project-btn:hover { background: #ff5722; }
+
+    /* ===== Contact Section ===== */
+    #contact { padding: 100px 50px; }
+    #contact h2 { text-align: center; margin-bottom: 50px; color: #00adb5; font-size: 36px; }
+    .contact form {
+      display: flex; flex-direction: column; max-width: 600px; margin: auto;
+    }
+    .contact input, .contact textarea {
+      margin: 10px 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      background: #1e1e1e;
+      color: #eee;
+      transition: all 0.3s;
+    }
+    .contact input:focus, .contact textarea:focus {
+      border: 2px solid #00adb5;
+      box-shadow: 0 0 12px #00adb5;
+    }
+    .contact button {
+      padding: 14px;
+      background: #00adb5;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .contact button:hover { background: linear-gradient(90deg,#00adb5,#ff5722); }
+
+    /* ===== Footer ===== */
+    footer {
+      background: #111;
+      color: #aaa;
+      text-align: center;
+      padding: 25px;
+    }
+
+    /* ===== Responsive ===== */
+    @media(max-width:768px){
+      .profile-section { flex-direction: column; text-align: center; }
+      .profile-pic img { margin-bottom: 20px; }
+      nav ul { flex-wrap: wrap; justify-content: center; }
+    }
+
+    /* ===== Section Animations ===== */
+    section { opacity: 0; transform: translateY(50px); transition: all 0.6s ease; }
+    section.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>Srujana</h1>
+    <nav>
+      <ul>
+        <li><a href="#hero" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <h2>Hello, I'm Srujana</h2>
+    <p id="typewriter"></p>
+    <a href="#projects">View My Work</a>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <h2>About Me</h2>
+    <div class="profile-section">
+      <div class="profile-pic">
+        <img src="pic1.jpg" alt="Profile Picture">
+      </div>
+      <div class="about-me">
+        <h3>Hi! I'm Nagadhari Srujana</h3>
+        <p>
+          I am a Computer Science Engineering student. I love building websites, creating apps, and learning new technologies. I enjoy solving problems and making projects that are useful, interactive, and visually appealing.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="projects">
+      <div class="project-card">
+        <h3>COZY HOUSE</h3>
+        <p>Responsive website providing searchable dog breed info with detailed pages, smooth navigation, and modern design.</p>
+        <a href="#" class="project-btn">View Project</a>
+      </div>
+      <div class="project-card">
+        <h3>ParkWithEase</h3>
+        <p>Web app to find, book, and manage parking slots easily using HTML, CSS, and JS. Clean and responsive UI.</p>
+        <a href="#" class="project-btn">View Project</a>
+      </div>
+      <div class="project-card">
+        <h3>Quiz Website</h3>
+        <p>Interactive quizzes built with HTML, CSS, JS. Multiple versions including a 10-question quiz with responsive design.</p>
+        <a href="#" class="project-btn">View Project</a>
+      </div>
+      <div class="project-card">
+        <h3>Weather Website</h3>
+        <p>Fetches real-time weather data using JS API integration. Displays temperature, conditions, and city search in a clean UI.</p>
+        <a href="#" class="project-btn">View Project</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2>Contact Me</h2>
+    <div class="contact">
+      <form id="contactForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+        <input type="email" id="email" placeholder="Your Email" required>
+        <textarea rows="5" id="message" placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+      <p id="formMsg" style="text-align:center; margin-top:10px; color:#00adb5;"></p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Srujana | Built with ❤️</p>
+  </footer>
+
+  <!-- ===== JavaScript ===== -->
+  <script>
+    // Navbar scroll effect
+    window.addEventListener("scroll", () => {
+      document.querySelector("header").classList.toggle("scrolled", window.scrollY > 50);
+    });
+
+    // Active link highlight
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll("nav ul li a");
+    window.addEventListener("scroll", () => {
+      let current = "";
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (scrollY >= sectionTop) current = section.getAttribute("id");
+      });
+      navLinks.forEach(link => {
+        link.classList.remove("active");
+        if (link.getAttribute("href").includes(current)) link.classList.add("active");
+      });
+    });
+
+    // Typewriter effect
+    const words = ["Aspiring Web Developer", "CSE Student", "Tech Enthusiast"];
+    let i = 0, j = 0, isDeleting = false;
+    function type() {
+      let currentWord = words[i];
+      document.getElementById("typewriter").textContent = currentWord.substring(0,j);
+      if(!isDeleting && j < currentWord.length){ j++; setTimeout(type,150); }
+      else if(isDeleting && j>0){ j--; setTimeout(type,100); }
+      else { isDeleting=!isDeleting; if(!isDeleting) i=(i+1)%words.length; setTimeout(type,1000); }
+    }
+    type();
+
+    // Section fade-in
+    const revealSections = () => {
+      sections.forEach(sec => {
+        const secTop = sec.getBoundingClientRect().top;
+        if(secTop < window.innerHeight - 100) sec.classList.add("show");
+      });
+    };
+    window.addEventListener("scroll", revealSections);
+    window.addEventListener("load", revealSections);
+
+    // Contact form validation
+    document.getElementById("contactForm").addEventListener("submit", e=>{
+      e.preventDefault();
+      const name=document.getElementById("name").value.trim();
+      const email=document.getElementById("email").value.trim();
+      const message=document.getElementById("message").value.trim();
+      const msg=document.getElementById("formMsg");
+      if(name && email.includes("@") && message){ msg.textContent="✅ Message Sent Successfully!"; }
+      else { msg.textContent="❌ Please fill out all fields correctly."; }
+    });
+  </script>
+
+</body>
+</html>
